@@ -2133,25 +2133,25 @@
         "languages": {
           "edges": [
             {
-              "size": 3111,
+              "size": 739,
               "node": {
                 "name": "JavaScript"
               }
             },
             {
-              "size": 1299,
+              "size": 1798,
               "node": {
                 "name": "HTML"
               }
             },
             {
-              "size": 53379,
+              "size": 98694,
               "node": {
                 "name": "TypeScript"
               }
             },
             {
-              "size": 3290,
+              "size": 37137,
               "node": {
                 "name": "CSS"
               }
@@ -2227,7 +2227,7 @@
         "languages": {
           "edges": [
             {
-              "size": 21516,
+              "size": 21574,
               "node": {
                 "name": "Python"
               }
