@@ -1,0 +1,63 @@
+name: Refresh profile cards
+
+on:
+  schedule:
+    - cron: "47 19 * * *" # daily, 01:17 in India
+  workflow_dispatch:
+  push:
+    paths:
+      - scripts/**
+      - assets/**
+      - .github/workflows/cards.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-cards
+
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install fonttools==4.69.1 uharfbuzz==0.57.0
+
+      - name: Fetch contributions and languages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api graphql -f login="$GITHUB_REPOSITORY_OWNER" -f query='
+            query($login: String!) {
+              user(login: $login) {
+                contributionsCollection {
+                  contributionCalendar {
+                    weeks { contributionDays { date contributionCount contributionLevel } }
+                  }
+                }
+                repositories(first: 100, ownerAffiliations: OWNER, privacy: PUBLIC, isFork: false) {
+                  nodes { languages(first: 20) { edges { size node { name } } } }
+                }
+              }
+            }' > "$RUNNER_TEMP/response.json"
+          # -e fails the job on an empty answer, so the last good cards stay up.
+          jq -e '.data.user | select((.contributionsCollection.contributionCalendar.weeks | length) > 50)' \
+            "$RUNNER_TEMP/response.json" > "$RUNNER_TEMP/github.json"
+          mkdir -p data
+          mv "$RUNNER_TEMP/github.json" data/github.json
+
+      - run: python scripts/render_cards.py
+
+      - name: Commit if anything changed
+        run: |
+          git add data cards
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh profile cards"
+          git push
