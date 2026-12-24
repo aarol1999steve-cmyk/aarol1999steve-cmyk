@@ -177,8 +177,8 @@ def stats(name, w, data, shown):
     if data:
         current, longest = streaks(data["days"])
         total = sum(d[1] for d in data["days"])
-        figures = [(f"{total:,}", "contributions in a year"), (f"{current:,}", "days, current streak"),
-                   (f"{longest:,}", "days, longest streak"), (f"{sum(1 for d in data['days'] if d[1]):,}", "active days")]
+        figures = [(f"{total:,}", "contributions in a year"), (f"{current:,}", f"day{'' if current == 1 else 's'}, current streak"),
+                   (f"{longest:,}", f"day{'' if longest == 1 else 's'}, longest streak"), (f"{sum(1 for d in data['days'] if d[1]):,}", "active days")]
         weeks = data["weeks"][-shown:]
     else:
         figures = [("–", "contributions in a year"), ("–", "days, current streak"), ("–", "days, longest streak"), ("–", "active days")]
